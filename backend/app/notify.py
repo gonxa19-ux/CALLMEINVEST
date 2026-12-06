@@ -1,4 +1,10 @@
-"""Alertas grátis: WhatsApp via CallMeBot (uso pessoal) + notificação Android (Termux)."""
+"""Alertas grátis e opcionais.
+
+- ntfy: notificações push no telemóvel (app "ntfy", grátis, sem conta). Basta escolher um
+  nome de canal difícil de adivinhar e subscrevê-lo na app.
+- Termux: notificação Android quando o bot corre no próprio telemóvel.
+Sem nenhum configurado, os sinais ficam só no dashboard.
+"""
 import shutil
 import subprocess
 
@@ -8,23 +14,22 @@ from app.config import get_settings
 from app.core.logging import get_logger
 
 log = get_logger("notify")
-CALLMEBOT = "https://api.callmebot.com/whatsapp.php"
 
 
-async def send_whatsapp(text: str) -> bool:
+async def send_ntfy(title: str, text: str) -> bool:
     s = get_settings()
-    if not (s.callmebot_phone and s.callmebot_apikey):
+    if not s.ntfy_topic:
         return False
     try:
-        async with httpx.AsyncClient(timeout=30) as c:
-            r = await c.get(CALLMEBOT, params={"phone": s.callmebot_phone, "text": text,
-                                               "apikey": s.callmebot_apikey})
-        ok = r.status_code == 200 and "error" not in r.text.lower()[:300]
-        if not ok:
-            log.warning("CallMeBot respondeu %s: %s", r.status_code, r.text[:200])
-        return ok
+        async with httpx.AsyncClient(timeout=20) as c:
+            r = await c.post(f"https://ntfy.sh/{s.ntfy_topic}", content=text.replace("*", "").encode("utf-8"),
+                             headers={"Title": title.encode("ascii", "ignore").decode(), "Tags": "chart_with_upwards_trend",
+                                      "Markdown": "no"})
+        if r.status_code != 200:
+            log.warning("ntfy respondeu %s: %s", r.status_code, r.text[:200])
+        return r.status_code == 200
     except httpx.HTTPError as exc:
-        log.error("Falha no CallMeBot: %s", exc)
+        log.error("Falha no ntfy: %s", exc)
         return False
 
 
@@ -33,9 +38,8 @@ def send_android(title: str, text: str) -> bool:
     exe = shutil.which("termux-notification")
     if not (s.notify_termux and exe):
         return False
-    plain = text.replace("*", "")
     try:
-        subprocess.run([exe, "--title", title, "--content", plain[:1000], "--priority", "high"],
+        subprocess.run([exe, "--title", title, "--content", text.replace("*", "")[:1000], "--priority", "high"],
                        check=True, timeout=15)
         return True
     except (subprocess.SubprocessError, OSError) as exc:
@@ -44,9 +48,9 @@ def send_android(title: str, text: str) -> bool:
 
 
 async def notify(text: str, title: str = "InvestBot") -> bool:
-    """Envia por todos os canais disponíveis. True se pelo menos um funcionou."""
-    wa = await send_whatsapp(text)
-    an = send_android(title, text)
-    if not (wa or an):
-        log.info("Sem canal de alerta configurado. Mensagem:\n%s", text)
-    return wa or an
+    """True se pelo menos um canal funcionou; caso contrário o sinal fica só no dashboard."""
+    sent = await send_ntfy(title, text)
+    sent = send_android(title, text) or sent
+    if not sent:
+        log.info("Sem canal de alerta (só dashboard). Sinal:\n%s", text)
+    return sent

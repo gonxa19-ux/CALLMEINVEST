@@ -12,10 +12,8 @@ class Settings(BaseSettings):
     timezone: str = "Europe/Lisbon"
     risk_profile: str = "moderado"          # conservador | moderado | agressivo
 
-    # Fontes grátis
-    finnhub_api_key: str = ""
-    cryptopanic_api_key: str = ""
-    sec_user_agent: str = "InvestBot contact@example.com"
+    # SEC exige um contacto no User-Agent (não precisa de conta)
+    sec_user_agent: str = "InvestBot investbot-github@users.noreply.github.com"
 
     # Baleias via canal público do Whale Alert no Telegram (opcional)
     telegram_api_id: int = 0
@@ -24,9 +22,8 @@ class Settings(BaseSettings):
     telegram_session_file: str = "telegram.session"
     telegram_whale_channel: str = "whale_alert_io"
 
-    # Alertas grátis
-    callmebot_phone: str = ""               # ex: +351912345678
-    callmebot_apikey: str = ""
+    # Alertas grátis (opcionais): app ntfy no telemóvel e/ou notificação Termux
+    ntfy_topic: str = ""                    # nome secreto do canal, ex: investbot-x7k2p9
     notify_termux: bool = True              # notificação Android (só no Termux)
     max_alerts_per_day: int = 10
     digest_hour: int = 8

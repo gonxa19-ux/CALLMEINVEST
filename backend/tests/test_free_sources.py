@@ -65,3 +65,30 @@ def test_message_has_reasons_risks_and_disclaimer():
     assert any("stop-loss" in x for x in risks)
     assert 3 <= len(reasons) <= 5
     print("\n" + msg)
+
+
+# ---------- Notícias RSS ----------
+from app.providers.rss import crypto_mentions, parse_rss  # noqa: E402
+
+RSS = """<?xml version="1.0"?><rss version="2.0"><channel><title>x</title>
+<item><title>Nvidia beats earnings estimates</title><link>https://ex.com/a</link>
+<description>&lt;p&gt;Strong &lt;b&gt;quarter&lt;/b&gt;&lt;/p&gt;</description>
+<pubDate>Sun, 06 Dec 2026 14:00:00 +0000</pubDate></item>
+<item><title></title><link>https://ex.com/empty</link></item>
+</channel></rss>"""
+
+
+def test_parse_rss():
+    items = parse_rss(RSS, "Yahoo Finance")
+    assert len(items) == 1
+    assert items[0]["summary"] == "Strong quarter"
+    assert items[0]["published_at"].hour == 14
+    assert parse_rss("not xml", "x") == []
+
+
+def test_crypto_mentions():
+    assert crypto_mentions("Bitcoin ETF inflows surge", "BTC")
+    assert crypto_mentions("BTC breaks 120k", "BTC")
+    assert crypto_mentions("Solana network upgrade", "SOL")
+    assert not crypto_mentions("Ethereum gas fees drop", "BTC")
+    assert not crypto_mentions("Console sales soar", "SOL")

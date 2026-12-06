@@ -48,11 +48,7 @@ jobs:
           RISK_PROFILE: ${{ vars.RISK_PROFILE || 'moderado' }}
           MAX_ALERTS_PER_DAY: ${{ vars.MAX_ALERTS_PER_DAY || '10' }}
           DIGEST_HOUR: ${{ vars.DIGEST_HOUR || '8' }}
-          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
-          CRYPTOPANIC_API_KEY: ${{ secrets.CRYPTOPANIC_API_KEY }}
-          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
-          CALLMEBOT_PHONE: ${{ secrets.CALLMEBOT_PHONE }}
-          CALLMEBOT_APIKEY: ${{ secrets.CALLMEBOT_APIKEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}        # opcional: notificações no telemóvel
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID || '0' }}
           TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
           TELEGRAM_SESSION_STRING: ${{ secrets.TELEGRAM_SESSION_STRING }}

@@ -29,8 +29,7 @@ class RateLimiter:
 
 # Limites conservadores por host (segundos entre pedidos)
 HOST_LIMITS = {
-    "finnhub.io": 1.1,                   # 60/min no plano grátis
-    "cryptopanic.com": 0.3,
+    "feeds.finance.yahoo.com": 0.5,
     "query1.finance.yahoo.com": 0.5,
     "data-api.binance.vision": 0.2,
     "www.okx.com": 0.25,
@@ -55,8 +54,9 @@ class HttpClient:
         return self._limiters[host]
 
     async def get_json(self, url: str, params: dict | None = None,
-                       headers: dict | None = None, cache_ttl: float | None = None) -> Any:
-        key = url + "?" + "&".join(f"{k}={v}" for k, v in sorted((params or {}).items()))
+                       headers: dict | None = None, cache_ttl: float | None = None,
+                       as_text: bool = False) -> Any:
+        key = ("T:" if as_text else "") + url + "?" + "&".join(f"{k}={v}" for k, v in sorted((params or {}).items()))
         ttl = self.cache_ttl if cache_ttl is None else cache_ttl
         hit = self._cache.get(key)
         if hit and time.monotonic() - hit[0] < ttl:
@@ -75,7 +75,7 @@ class HttpClient:
                     raise httpx.HTTPStatusError(f"HTTP {resp.status_code}",
                                                 request=resp.request, response=resp)
                 resp.raise_for_status()
-                data = resp.json()
+                data = resp.text if as_text else resp.json()
                 self._cache[key] = (time.monotonic(), data)
                 return data
             except (httpx.HTTPError, ValueError) as exc:
@@ -85,6 +85,11 @@ class HttpClient:
                             urlparse(url).netloc, attempt, self.retries, exc, wait)
                 await asyncio.sleep(wait)
         raise RuntimeError(f"Pedido falhou após {self.retries} tentativas: {url}") from last_exc
+
+    async def get_text(self, url: str, params: dict | None = None,
+                       headers: dict | None = None, cache_ttl: float | None = None) -> str:
+        """Como get_json, mas devolve o texto (ex.: feeds RSS)."""
+        return await self.get_json(url, params, headers, cache_ttl, as_text=True)
 
     async def close(self) -> None:
         await self._client.aclose()
