@@ -80,7 +80,7 @@ def build_reasons(r: ScoreResult, top_news: list[dict], now: datetime) -> tuple[
     if pos:
         side = "mais long (a apostar na subida)" if pos["long_short_ratio"] > 1 else "mais short (a apostar na descida)"
         reasons.append((abs(c.get("positioning", 0)) + 0.1,
-                        f"Top traders da Binance {side}: rácio {_n(pos['long_short_ratio'], 2)} "
+                        f"Traders de futuros {side}: rácio long/short {_n(pos['long_short_ratio'], 2)} "
                         f"({_pct(pos['ratio_change_pct'])} em 24h)"))
         if pos.get("funding_rate_pct") is not None and pos["funding_rate_pct"] > 0.03:
             risks.append("Funding alto: muita alavancagem em long, risco de liquidações em cascata")

@@ -60,7 +60,7 @@ def test_message_has_reasons_risks_and_disclaimer():
     msg, reasons, risks = build_message(r, news, NOW)
     assert r.action == "COMPRA"
     assert "*BTC*" in msg and "Porquê" in msg and "não é aconselhamento financeiro" in msg
-    assert any("Binance" in x for x in reasons)
+    assert any("futuros" in x for x in reasons)
     assert any("CoinDesk" in x for x in reasons)
     assert any("stop-loss" in x for x in risks)
     assert 3 <= len(reasons) <= 5

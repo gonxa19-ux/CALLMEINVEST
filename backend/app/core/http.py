@@ -32,7 +32,8 @@ HOST_LIMITS = {
     "finnhub.io": 1.1,                   # 60/min no plano grátis
     "cryptopanic.com": 0.3,
     "query1.finance.yahoo.com": 0.5,
-    "api.binance.com": 0.2,
+    "data-api.binance.vision": 0.2,
+    "www.okx.com": 0.25,
     "fapi.binance.com": 0.2,
     "data.sec.gov": 0.15,                # SEC pede <10/s
     "www.sec.gov": 0.15,
@@ -66,6 +67,8 @@ class HttpClient:
             await self._limiter(url).wait()
             try:
                 resp = await self._client.get(url, params=params, headers=headers)
+                if resp.status_code in (403, 451):   # bloqueio geográfico: não vale a pena repetir
+                    raise RuntimeError(f"HTTP {resp.status_code} (bloqueado nesta região): {url}")
                 if resp.status_code == 429 or resp.status_code >= 500:
                     raise httpx.HTTPStatusError(f"HTTP {resp.status_code}",
                                                 request=resp.request, response=resp)

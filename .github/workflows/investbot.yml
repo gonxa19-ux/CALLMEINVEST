@@ -66,10 +66,15 @@ jobs:
           path: backend/investbot.db
           key: db-${{ github.run_id }}
 
-      # Publica o dashboard no GitHub Pages
+      # Publica o dashboard no GitHub Pages (Settings → Pages → Source: GitHub Actions).
+      # Se o Pages ainda não estiver ativo, o bot continua a funcionar na mesma.
       - uses: actions/configure-pages@v5
+        id: pages
+        continue-on-error: true
       - uses: actions/upload-pages-artifact@v3
+        if: steps.pages.outcome == 'success'
         with:
           path: site
       - id: deploy
+        if: steps.pages.outcome == 'success'
         uses: actions/deploy-pages@v4
