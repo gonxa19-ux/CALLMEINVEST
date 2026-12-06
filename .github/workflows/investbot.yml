@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: "*/30 * * * *"     # a cada 30 min (o GitHub pode atrasar uns minutos)
   workflow_dispatch:            # botão "Run workflow" para correr à mão
+  push:
+    branches: [main]            # corre também quando o código é atualizado
 
 permissions:
   contents: read
