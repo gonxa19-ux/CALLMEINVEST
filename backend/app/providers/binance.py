@@ -90,16 +90,16 @@ class BinancePositioning(PositioningProvider):
     async def _okx(self, t: str) -> Positioning | None:
         """OKX: rácio long/short de contas, open interest e funding (dados em ordem decrescente)."""
         ls = await self.http.get_json(f"{OKX}/rubik/stat/contracts/long-short-account-ratio",
-                                      {"ccy": t.upper(), "period": "4H"}, cache_ttl=600)
+                                      {"ccy": t.upper(), "period": "1H"}, cache_ttl=600)
         rows = (ls or {}).get("data") or []
         if len(rows) < 2:
             return None
-        rows = rows[:7][::-1]                      # últimas ~24h, da mais antiga para a mais recente
+        rows = rows[:25][::-1]                     # últimas ~24h (1H), da mais antiga para a mais recente
         first, last = float(rows[0][1]), float(rows[-1][1])
         oi_change = None
         oi = await self.http.get_json(f"{OKX}/rubik/stat/contracts/open-interest-volume",
-                                      {"ccy": t.upper(), "period": "4H"}, cache_ttl=600)
-        oir = ((oi or {}).get("data") or [])[:7][::-1]
+                                      {"ccy": t.upper(), "period": "1H"}, cache_ttl=600)
+        oir = ((oi or {}).get("data") or [])[:25][::-1]
         if len(oir) >= 2 and float(oir[0][1]):
             oi_change = float(oir[-1][1]) / float(oir[0][1]) - 1
         fr = await self.http.get_json(f"{OKX}/public/funding-rate",

@@ -69,6 +69,8 @@ class HttpClient:
                 resp = await self._client.get(url, params=params, headers=headers)
                 if resp.status_code in (403, 451):   # bloqueio geográfico: não vale a pena repetir
                     raise RuntimeError(f"HTTP {resp.status_code} (bloqueado nesta região): {url}")
+                if 400 <= resp.status_code < 500 and resp.status_code != 429:   # pedido inválido: não repetir
+                    raise RuntimeError(f"HTTP {resp.status_code}: {resp.text[:200]}")
                 if resp.status_code == 429 or resp.status_code >= 500:
                     raise httpx.HTTPStatusError(f"HTTP {resp.status_code}",
                                                 request=resp.request, response=resp)
