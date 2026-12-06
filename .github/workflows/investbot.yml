@@ -8,7 +8,7 @@ on:
     branches: [main]            # corre também quando o código é atualizado
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -62,7 +62,17 @@ jobs:
           path: backend/investbot.db
           key: db-${{ github.run_id }}
 
-      # Publica o dashboard no GitHub Pages (Settings → Pages → Source: GitHub Actions).
+      # Publica o dashboard no branch "dashboard" (funciona sem ativar nada).
+      # Link: https://raw.githack.com/<user>/<repo>/dashboard/index.html
+      - name: Publicar dashboard (branch dashboard)
+        run: |
+          cd site
+          git init -q -b dashboard
+          git add -A
+          git -c user.name=investbot -c user.email=investbot@users.noreply.github.com commit -qm "dashboard ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" dashboard
+
+      # Publica também no GitHub Pages (Settings → Pages → Source: GitHub Actions).
       # Se o Pages ainda não estiver ativo, o bot continua a funcionar na mesma.
       - uses: actions/configure-pages@v5
         id: pages

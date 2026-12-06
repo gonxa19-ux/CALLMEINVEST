@@ -15,9 +15,11 @@ A cada 30 minutos, o GitHub corre o bot de graça:
 5. **Avisa-te no telemóvel** (opcional, app ntfy) quando um sinal muda para COMPRA ou VENDA, mais um resumo às 8h.
 
 ## 🚀 Pôr a funcionar
-1. **Settings → Pages → Source: GitHub Actions** (ativa o dashboard).
-2. **Actions → InvestBot → Run workflow.**
-3. Abre `https://<o-teu-user>.github.io/<repositório>/`.
+Já funciona sozinho. O dashboard fica em:
+**https://raw.githack.com/gonxa19-ux/callmeinvest/dashboard/index.html**
+
+(Opcional) Para teres um link mais bonito, ativa **Settings → Pages → Source: GitHub Actions**
+e passa também a estar em `https://gonxa19-ux.github.io/callmeinvest/`.
 
 Depois corre sozinho a cada 30 min.
 
