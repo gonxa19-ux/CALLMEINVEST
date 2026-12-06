@@ -1,0 +1,73 @@
+name: InvestBot
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"     # a cada 30 min (o GitHub pode atrasar uns minutos)
+  workflow_dispatch:            # botão "Run workflow" para correr à mão
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: investbot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - run: pip install -r backend/requirements.txt
+
+      # A base de dados (SQLite) passa de uma execução para a seguinte pela cache
+      - uses: actions/cache/restore@v4
+        with:
+          path: backend/investbot.db
+          key: db-${{ github.run_id }}
+          restore-keys: db-
+
+      - name: Recolher, analisar e alertar
+        working-directory: backend
+        env:
+          WATCHLIST: ${{ vars.WATCHLIST || 'AAPL,NVDA,MSFT,TSLA,BTC,ETH,SOL' }}
+          RISK_PROFILE: ${{ vars.RISK_PROFILE || 'moderado' }}
+          MAX_ALERTS_PER_DAY: ${{ vars.MAX_ALERTS_PER_DAY || '10' }}
+          DIGEST_HOUR: ${{ vars.DIGEST_HOUR || '8' }}
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+          CRYPTOPANIC_API_KEY: ${{ secrets.CRYPTOPANIC_API_KEY }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          CALLMEBOT_PHONE: ${{ secrets.CALLMEBOT_PHONE }}
+          CALLMEBOT_APIKEY: ${{ secrets.CALLMEBOT_APIKEY }}
+          TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID || '0' }}
+          TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+          TELEGRAM_SESSION_STRING: ${{ secrets.TELEGRAM_SESSION_STRING }}
+          NOTIFY_TERMUX: "false"
+          SITE_DIR: ${{ github.workspace }}/site
+        run: python -m app.run_once
+
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: backend/investbot.db
+          key: db-${{ github.run_id }}
+
+      # Publica o dashboard no GitHub Pages
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

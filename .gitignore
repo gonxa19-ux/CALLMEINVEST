@@ -1,0 +1,7 @@
+.env
+backend/.env
+*.db
+*.session
+__pycache__/
+.pytest_cache/
+site/data.json
